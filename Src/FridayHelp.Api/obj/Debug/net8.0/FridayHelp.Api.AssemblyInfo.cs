@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FridayHelp.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4020c4a959cede22311f30b0edc2b0f0dac008a9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7b787b712db33858f3ba0cc6f7c93aa598e31c16")]
 [assembly: System.Reflection.AssemblyProductAttribute("FridayHelp.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FridayHelp.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
