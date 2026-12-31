@@ -125,6 +125,21 @@ export function ScheduleBoard() {
       <ErrorBanner message={error} onClose={() => setError(null)} />
       {success && <div className="success-banner">{success}</div>}
 
+      <div className="stats-grid" aria-label="סיכום המשבצות">
+        <div className="stat-card">
+          <div><strong>{slots.length}</strong><span>משבצות</span></div>
+          <span className="stat-icon green">◷</span>
+        </div>
+        <div className="stat-card">
+          <div><strong>{slots.filter((s) => s.assignedCount >= s.minPeopleRequired).length}</strong><span>משבצות מלאות</span></div>
+          <span className="stat-icon blue">✓</span>
+        </div>
+        <div className="stat-card">
+          <div><strong>{slots.filter((s) => s.assignedCount < s.minPeopleRequired).length}</strong><span>דורשות שיבוץ</span></div>
+          <span className="stat-icon orange">!</span>
+        </div>
+      </div>
+
       <div className="filters card">
         <label>
           חיפוש

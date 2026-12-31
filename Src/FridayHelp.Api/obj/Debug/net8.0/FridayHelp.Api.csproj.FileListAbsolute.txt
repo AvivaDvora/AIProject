@@ -82,3 +82,4 @@ Z:\יד תשפז\פינסקי אהובה\AI\Src\FridayHelp.Api\obj\Debug\net8.0\
 Z:\יד תשפז\פינסקי אהובה\AI\Src\FridayHelp.Api\obj\Debug\net8.0\FridayHelp.Api.pdb
 Z:\יד תשפז\פינסקי אהובה\AI\Src\FridayHelp.Api\obj\Debug\net8.0\FridayHelp.Api.genruntimeconfig.cache
 Z:\יד תשפז\פינסקי אהובה\AI\Src\FridayHelp.Api\obj\Debug\net8.0\ref\FridayHelp.Api.dll
+Z:\יד תשפז\פינסקי אהובה\AI\Src\FridayHelp.Api\obj\Debug\net8.0\FridayHelp.Api.sourcelink.json

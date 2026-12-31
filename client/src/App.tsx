@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from './hooks/useAuth';
 import { AssignmentForm } from './pages/AssignmentForm';
@@ -25,44 +25,81 @@ function RequireParent({ children }: { children: ReactNode }) {
 function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="brand">סידור עזרה</span>
-        <nav>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <button type="button" className="brand" onClick={() => navigate('/board')}>
+          <span className="brand-mark">✦</span>
+          <span>סידור עזרה</span>
+        </button>
+
+        <nav className="side-nav" aria-label="ניווט ראשי">
           {user?.memberType === 'parent' && (
             <>
-              <button type="button" className="link" onClick={() => navigate('/schedule')}>
+              <button
+                type="button"
+                className={isActive('/schedule') ? 'active' : ''}
+                onClick={() => navigate('/schedule')}
+              >
+                <span className="nav-icon">◷</span>
                 לוח סידור
               </button>
-              <button type="button" className="link" onClick={() => navigate('/roles')}>
+              <button
+                type="button"
+                className={isActive('/roles') ? 'active' : ''}
+                onClick={() => navigate('/roles')}
+              >
+                <span className="nav-icon">☆</span>
                 תפקידים והסמכות
               </button>
             </>
           )}
-          <button type="button" className="link" onClick={() => navigate('/board')}>
+          <button
+            type="button"
+            className={isActive('/board') ? 'active' : ''}
+            onClick={() => navigate('/board')}
+          >
+            <span className="nav-icon">□</span>
             לוח היום
           </button>
-          {user?.memberType === 'child' && user?.fullName !== 'שם מלא 5' && (
-            <button type="button" className="link" onClick={() => navigate('/my-area')}>
+          {user?.memberType === 'child' && (
+            <button
+              type="button"
+              className={isActive('/my-area') ? 'active' : ''}
+              onClick={() => navigate('/my-area')}
+            >
+              <span className="nav-icon">◉</span>
               האזור שלי
             </button>
           )}
         </nav>
-        <span className="user-info">{user?.fullName}</span>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            logout();
-            navigate('/login');
-          }}
-        >
-          התנתק
-        </button>
-      </header>
-      <main>{children}</main>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-profile">
+            <span className="avatar">{user?.fullName?.trim().charAt(0) || 'א'}</span>
+            <div>
+              <strong>{user?.fullName}</strong>
+              <small>{user?.memberType === 'parent' ? 'מנהל' : 'משתמש'}</small>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="sidebar-logout"
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+          >
+            יציאה
+          </button>
+        </div>
+      </aside>
+
+      <main className="main-content">{children}</main>
     </div>
   );
 }

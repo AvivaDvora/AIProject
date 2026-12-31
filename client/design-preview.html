@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>דוגמת עיצוב</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#17352d; --green:#247a62; --mint:#dceee6; --cream:#f7f4ec; --orange:#f1a15a; --line:#dfe9e4; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Assistant",Arial,sans-serif; background:#eef3ef; color:var(--ink); }
+    .shell { min-height:100vh; display:grid; grid-template-columns:220px 1fr; }
+    aside { background:#17352d; color:white; padding:28px 22px; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:800; }
+    .brand-mark { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#65b89e,#f1a15a); display:grid; place-items:center; }
+    nav { display:grid; gap:8px; margin-top:42px; }
+    nav div { padding:12px 14px; border-radius:12px; color:#cfddd7; }
+    nav .active { background:#fff; color:#17352d; font-weight:800; }
+    main { padding:28px 36px 44px; }
+    .top { display:flex; justify-content:space-between; align-items:center; }
+    .top h1 { margin:0; font-size:34px; letter-spacing:-1px; }
+    .top p { margin:5px 0 0; color:#6b7d76; }
+    .profile { display:flex; align-items:center; gap:10px; background:white; border:1px solid var(--line); border-radius:14px; padding:8px 10px 8px 14px; }
+    .avatar { width:38px; height:38px; border-radius:50%; background:#f1a15a; display:grid; place-items:center; color:white; font-weight:800; }
+    .actions { display:flex; gap:10px; align-items:center; }
+    button { border:0; border-radius:12px; padding:11px 16px; font-family:inherit; font-weight:800; cursor:pointer; }
+    .primary { background:#247a62; color:white; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:26px 0 20px; }
+    .stat { background:white; border:1px solid var(--line); border-radius:18px; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .stat b { display:block; font-size:29px; }
+    .stat span { color:#6b7d76; }
+    .stat-icon { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; font-size:22px; }
+    .green { background:#e3f1eb; }.orange { background:#fff0df; }.blue { background:#e4edf3; }
+    .toolbar { background:white; border:1px solid var(--line); border-radius:18px; padding:14px; display:flex; gap:12px; align-items:end; margin-bottom:16px; }
+    label { color:#6b7d76; font-size:13px; font-weight:700; display:grid; gap:6px; }
+    input,select { height:42px; border:1px solid #d6e2dc; border-radius:10px; background:#fbfcfb; padding:0 12px; font-family:inherit; color:var(--ink); min-width:170px; }
+    .content-card { background:white; border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+    .card-head { display:grid; grid-template-columns:130px 1fr 130px 150px; padding:14px 18px; background:#f8faf8; color:#6b7d76; font-size:13px; font-weight:800; }
+    .slot { display:grid; grid-template-columns:130px 1fr 130px 150px; align-items:center; min-height:86px; padding:12px 18px; border-top:1px solid #edf2ef; }
+    .time { font-size:18px; font-weight:800; }
+    .role { display:flex; gap:12px; align-items:center; }
+    .role-icon { width:42px; height:42px; border-radius:12px; background:var(--mint); display:grid; place-items:center; }
+    .role b { display:block; }.role small { color:#7b8b85; }
+    .badge { justify-self:start; border-radius:999px; padding:7px 12px; font-size:13px; font-weight:800; }
+    .ok { background:#dff1e8; color:#277a61; }.missing { background:#ffe9dc; color:#ad5a2e; }
+    .people { display:flex; align-items:center; }.person { width:34px; height:34px; border-radius:50%; border:3px solid white; margin-right:-8px; background:#89b6a7; display:grid; place-items:center; color:white; font-size:12px; font-weight:800; }.person:last-child { background:#e1b58a; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">✦</div>סידור עזרה</div>
+      <nav><div class="active">לוח סידור</div><div>לוח היום</div><div>תפקידים והסמכות</div><div>האזור שלי</div></nav>
+    </aside>
+    <main>
+      <div class="top">
+        <div><h1>בוקר טוב, משפחת כהן</h1><p>שבת תשפ״ז · ט״ו בטבת · 3 בינואר</p></div>
+        <div class="profile"><span>דניאל כהן</span><div class="avatar">ד</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div><b>12</b><span>משבצות היום</span></div><div class="stat-icon green">◷</div></div>
+        <div class="stat"><div><b>8</b><span>משבצות מלאות</span></div><div class="stat-icon blue">✓</div></div>
+        <div class="stat"><div><b>4</b><span>דורשות שיבוץ</span></div><div class="stat-icon orange">!</div></div>
+      </div>
+      <div class="toolbar">
+        <label>חיפוש<input type="text" placeholder="שם תפקיד או מתנדב" /></label>
+        <label>תאריך<input type="date" value="2026-01-03" /></label>
+        <label>תפקיד<select><option>כל התפקידים</option></select></label>
+        <button class="primary">+ משבצת חדשה</button>
+      </div>
+      <div class="content-card">
+        <div class="card-head"><div>שעה</div><div>תפקיד</div><div>כיסוי</div><div>משובצים</div></div>
+        <div class="slot"><div class="time">08:00</div><div class="role"><div class="role-icon">⌂</div><div><b>הכנת בית</b><small>משך 2 שעות</small></div></div><div class="badge ok">מלא</div><div class="people"><div class="person">א</div><div class="person">מ</div></div></div>
+        <div class="slot"><div class="time">10:30</div><div class="role"><div class="role-icon">◈</div><div><b>קניית מצרכים</b><small>משך שעה וחצי</small></div></div><div class="badge missing">חסר 1</div><div class="people"><div class="person">י</div></div></div>
+        <div class="slot"><div class="time">13:00</div><div class="role"><div class="role-icon">✦</div><div><b>סידור ותיקון</b><small>משך 2 שעות</small></div></div><div class="badge ok">מלא</div><div class="people"><div class="person">ש</div><div class="person">ר</div><div class="person">ל</div></div></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

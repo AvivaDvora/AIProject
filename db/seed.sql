@@ -16,11 +16,10 @@ DELETE FROM dbo.roles;
 DELETE FROM dbo.household_members;
 GO
 
-DBCC CHECKIDENT ('dbo.assignments', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.friday_slots', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.friday_slots', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.roles', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.household_members', RESEED, 0) WITH NO_INFOMSGS;
+DBCC CHECKIDENT ('dbo.assignments', RESEED, 1) WITH NO_INFOMSGS;
+DBCC CHECKIDENT ('dbo.friday_slots', RESEED, 1) WITH NO_INFOMSGS;
+DBCC CHECKIDENT ('dbo.roles', RESEED, 1) WITH NO_INFOMSGS;
+DBCC CHECKIDENT ('dbo.household_members', RESEED, 1) WITH NO_INFOMSGS;
 GO
 
 -- ---------- household_members: 4 parents + 18 children ----------
