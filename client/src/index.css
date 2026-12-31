@@ -798,6 +798,20 @@ input:focus, select:focus {
 .error-banner { border-radius: 12px; }
 .success-banner { border-radius: 12px; }
 
+/* ---------- Children management ---------- */
+.children-editor { margin-bottom: 16px; }
+.children-editor .form-grid { grid-template-columns: repeat(3, minmax(180px, 1fr)); align-items: end; }
+.children-table-card { padding: 0; overflow: hidden; }
+.children-table-card .data-table { border: 0; border-radius: 0; box-shadow: none; }
+
+@media (max-width: 900px) {
+  .children-editor .form-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .children-editor .form-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 82px minmax(0, 1fr); }
   .sidebar { padding-inline: 10px; }

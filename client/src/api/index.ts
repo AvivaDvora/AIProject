@@ -30,7 +30,7 @@ export const membersApi = {
   get: (id: number) => http.get<Member>(`/members/${id}`).then((r) => r.data),
   create: (body: { fullName: string; birthYear: number; memberType: string; password: string }) =>
     http.post<MemberCreated>('/members', body).then((r) => r.data),
-  update: (id: number, body: { fullName: string; birthYear: number; memberType: string; isActive?: boolean }) =>
+  update: (id: number, body: { fullName: string; birthYear: number; memberType: string; isActive?: boolean; password?: string }) =>
     http.put<Member>(`/members/${id}`, body).then((r) => r.data),
   remove: (id: number) => http.delete(`/members/${id}`),
 };

@@ -8,6 +8,7 @@ import { MyArea } from './pages/MyArea';
 import { RolesAdmin } from './pages/RolesAdmin';
 import { ScheduleBoard } from './pages/ScheduleBoard';
 import { SlotForm } from './pages/SlotForm';
+import { ChildrenAdmin } from './pages/ChildrenAdmin';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -55,6 +56,14 @@ function Layout({ children }: { children: ReactNode }) {
               >
                 <span className="nav-icon">☆</span>
                 תפקידים והסמכות
+              </button>
+              <button
+                type="button"
+                className={isActive('/children') ? 'active' : ''}
+                onClick={() => navigate('/children')}
+              >
+                <span className="nav-icon">♙</span>
+                ניהול ילדים
               </button>
             </>
           )}
@@ -173,6 +182,18 @@ export default function App() {
             <Layout>
               <MyArea />
             </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/children"
+        element={
+          <RequireAuth>
+            <RequireParent>
+              <Layout>
+                <ChildrenAdmin />
+              </Layout>
+            </RequireParent>
           </RequireAuth>
         }
       />

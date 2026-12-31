@@ -21,10 +21,11 @@ public class MemberRequestValidator : AbstractValidator<MemberRequest>
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("סיסמה חובה")
             .Length(8, 72).WithMessage("סיסמה בין 8 ל-72 תווים")
-            .Must(p => p.Any(char.IsLetter) && p.Any(char.IsDigit))
+            .Must(p => p != null && p.Any(char.IsLetter) && p.Any(char.IsDigit))
             .WithMessage("הסיסמה חייבת להכיל אות וספרה")
-            .Must((req, p) => string.IsNullOrEmpty(req.FullName) || !p.Contains(req.FullName, StringComparison.OrdinalIgnoreCase))
-            .WithMessage("הסיסמה אינה יכולה להכיל את שם המשתמש");
+            .Must((req, p) => p == null || string.IsNullOrEmpty(req.FullName) || !p.Contains(req.FullName, StringComparison.OrdinalIgnoreCase))
+            .WithMessage("הסיסמה אינה יכולה להכיל את שם המשתמש")
+            .When(x => !string.IsNullOrEmpty(x.Password));
     }
 }
 
