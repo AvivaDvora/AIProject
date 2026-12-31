@@ -1,0 +1,145 @@
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { useAuth } from './hooks/useAuth';
+import { AssignmentForm } from './pages/AssignmentForm';
+import { GuestBoard } from './pages/GuestBoard';
+import { LoginPage } from './pages/LoginPage';
+import { MyArea } from './pages/MyArea';
+import { RolesAdmin } from './pages/RolesAdmin';
+import { ScheduleBoard } from './pages/ScheduleBoard';
+import { SlotForm } from './pages/SlotForm';
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="loading">טוען...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function RequireParent({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (user?.memberType !== 'parent') return <Navigate to="/my-area" replace />;
+  return <>{children}</>;
+}
+
+function Layout({ children }: { children: ReactNode }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <span className="brand">סידור עזרה</span>
+        <nav>
+          {user?.memberType === 'parent' && (
+            <>
+              <button type="button" className="link" onClick={() => navigate('/schedule')}>
+                לוח סידור
+              </button>
+              <button type="button" className="link" onClick={() => navigate('/roles')}>
+                תפקידים והסמכות
+              </button>
+            </>
+          )}
+          <button type="button" className="link" onClick={() => navigate('/board')}>
+            לוח היום
+          </button>
+          {user?.memberType === 'child' && user?.fullName !== 'שם מלא 5' && (
+            <button type="button" className="link" onClick={() => navigate('/my-area')}>
+              האזור שלי
+            </button>
+          )}
+        </nav>
+        <span className="user-info">{user?.fullName}</span>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            logout();
+            navigate('/login');
+          }}
+        >
+          התנתק
+        </button>
+      </header>
+      <main>{children}</main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/board"
+        element={
+          <RequireAuth>
+            <Layout>
+              <GuestBoard />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/schedule"
+        element={
+          <RequireAuth>
+            <RequireParent>
+              <Layout>
+                <ScheduleBoard />
+              </Layout>
+            </RequireParent>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/assign"
+        element={
+          <RequireAuth>
+            <RequireParent>
+              <Layout>
+                <AssignmentForm />
+              </Layout>
+            </RequireParent>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/slots/new"
+        element={
+          <RequireAuth>
+            <RequireParent>
+              <Layout>
+                <SlotForm />
+              </Layout>
+            </RequireParent>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/roles"
+        element={
+          <RequireAuth>
+            <RequireParent>
+              <Layout>
+                <RolesAdmin />
+              </Layout>
+            </RequireParent>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/my-area"
+        element={
+          <RequireAuth>
+            <Layout>
+              <MyArea />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
