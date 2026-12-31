@@ -1,0 +1,117 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Restore .NET projects
+        run: |
+          dotnet restore Src/FridayHelp.Api/FridayHelp.Api.csproj
+          dotnet restore Src/FridayHelp.Tests/FridayHelp.Tests.csproj
+          dotnet restore Src/FridayHelp.McpServer/FridayHelp.McpServer.csproj
+
+      - name: Build .NET projects
+        run: |
+          dotnet build Src/FridayHelp.Api/FridayHelp.Api.csproj --configuration Release --no-restore
+          dotnet build Src/FridayHelp.McpServer/FridayHelp.McpServer.csproj --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test Src/FridayHelp.Tests/FridayHelp.Tests.csproj --configuration Release --no-restore
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build client
+        working-directory: client
+        run: npm run build
+
+      - name: Publish API
+        run: dotnet publish Src/FridayHelp.Api/FridayHelp.Api.csproj --configuration Release --no-build --output artifacts/api
+
+      - name: Publish MCP server
+        run: dotnet publish Src/FridayHelp.McpServer/FridayHelp.McpServer.csproj --configuration Release --no-build --output artifacts/mcp
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fridayhelp-release
+          path: |
+            artifacts/api/
+            artifacts/mcp/
+            client/dist/
+
+  deploy-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build client for Pages
+        working-directory: client
+        run: npm run build
+
+      - name: Copy SPA fallback
+        run: cp client/dist/index.html client/dist/404.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: client/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
