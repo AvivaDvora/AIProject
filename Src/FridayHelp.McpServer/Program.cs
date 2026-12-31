@@ -17,6 +17,12 @@ if (args.Length == 2 && args[0] == "--verify-readonly")
     return;
 }
 
+if (args.Length == 2 && args[0] == "--verify-tools")
+{
+    await VerifyToolsAsync(args[1]);
+    return;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
@@ -62,48 +68,79 @@ static async Task VerifyReadOnlyLoginAsync(string password)
     await using var connection = new SqlConnection(connectionString);
     await connection.OpenAsync();
 
-    // Attempt to select data
     await using (var command = connection.CreateCommand())
     {
         command.CommandText = "SELECT COUNT(*) FROM dbo.household_members;";
-        try
-        {
-            var count = (int)await command.ExecuteScalarAsync();
-            Console.WriteLine($"Read-only login can select data. Count: {count}");
-        }
-        catch
-        {
-            Console.WriteLine("Read-only login cannot select data.");
-        }
+        var count = (int)(await command.ExecuteScalarAsync())!;
+        Console.WriteLine($"SELECT: OK ({count} rows)");
     }
 
-    // Attempt to update data
     await using (var command = connection.CreateCommand())
     {
-        command.CommandText = "UPDATE dbo.household_members SET first_name = 'Test' WHERE household_id = 1;";
+        command.CommandText = "UPDATE dbo.household_members SET full_name=N'x' WHERE id=1;";
         try
         {
             await command.ExecuteNonQueryAsync();
-            Console.WriteLine("Read-only login can update data.");
+            Console.WriteLine("UPDATE: unexpected success");
         }
-        catch
+        catch (SqlException)
         {
-            Console.WriteLine("Read-only login cannot update data.");
+            Console.WriteLine("UPDATE: failed as required");
         }
     }
 
-    // Attempt to delete data
     await using (var command = connection.CreateCommand())
     {
-        command.CommandText = "DELETE FROM dbo.household_members WHERE household_id = 1;";
+        command.CommandText = "DELETE FROM dbo.household_members WHERE id=1;";
         try
         {
             await command.ExecuteNonQueryAsync();
-            Console.WriteLine("Read-only login can delete data.");
+            Console.WriteLine("DELETE: unexpected success");
         }
-        catch
+        catch (SqlException)
         {
-            Console.WriteLine("Read-only login cannot delete data.");
+            Console.WriteLine("DELETE: failed as required");
         }
     }
+}
+
+static async Task VerifyToolsAsync(string password)
+{
+    Environment.SetEnvironmentVariable("MCP__ConnectionString", $"Server=(localdb)\\MSSQLLocalDB;Database=FridayHelp;User Id=mcp_reader;Password={password};TrustServerCertificate=True");
+
+    Console.WriteLine("list_tables: " + string.Join(", ", AllowedTables.Tables));
+
+    var repository = new SqlRepository(new SqlConnectionFactory());
+
+    var columns = await repository.DescribeAsync("household_members");
+    Console.WriteLine($"describe_table: {columns.Count} columns, password present={columns.Any(c => c.Name.Equals("password", StringComparison.OrdinalIgnoreCase))}");
+
+    var rows = await repository.GetRowsAsync("household_members", 1, 150);
+    Console.WriteLine($"get_rows: pageSize={rows.PageSize}, rows={rows.Rows.Count}, total={rows.Total}, password present={rows.Rows.Any(r => r.ContainsKey("password"))}");
+
+    try
+    {
+        await repository.GetRowsAsync("users", 1, 20);
+        Console.WriteLine("invalid_table: unexpected success");
+    }
+    catch (ArgumentException)
+    {
+        Console.WriteLine("invalid_table: rejected");
+    }
+
+    await using var connection = new SqlConnection(Environment.GetEnvironmentVariable("MCP__ConnectionString"));
+    await connection.OpenAsync();
+    await using var dateCommand = connection.CreateCommand();
+    dateCommand.CommandText = "SELECT TOP 1 slot_date FROM dbo.friday_slots ORDER BY slot_date;";
+    var slotDate = DateOnly.FromDateTime((DateTime)(await dateCommand.ExecuteScalarAsync())!);
+
+    var coverage = await repository.GetSlotCoverageAsync(slotDate);
+    Console.WriteLine($"get_slot_coverage: date={slotDate:yyyy-MM-dd}, rows={coverage.Count}");
+
+    await using var roleCommand = connection.CreateCommand();
+    roleCommand.CommandText = "SELECT TOP 1 id FROM dbo.roles ORDER BY id;";
+    var roleId = (int)(await roleCommand.ExecuteScalarAsync())!;
+
+    var eligible = await repository.GetEligibleChildrenAsync(roleId, slotDate);
+    Console.WriteLine($"get_eligible_children: roleId={roleId}, rows={eligible.Count}");
 }
